@@ -1,67 +1,120 @@
-//***************************************************************************
-// *Практическая работа №7                                                  *
-//* Выполнил: Абдуллаев Э.С., группа 2-ИСПд                                 *
-//* Задание:  Определить кол-во чисел, значение которых >5 по модулю        *
-//***************************************************************************
 using System;
-namespace Pr_7
+
+class Program
 {
-    internal class Program
+    static void Main()
     {
-        static void Main(string[] args)
+        ComputingDevice device = new ComputingDevice();
+        
+        while (true)
         {
-            int count = 0;
-            int[] t = new int[10]; // Массив для хранения всех введённых чисел на экране
-
-            Console.WriteLine("Введите 10 целых чисел:");
-            for (int i = 0; i < 10; i++)
+            try
             {
-                try
+                Console.WriteLine("\nВычислительное устройство");
+                Console.WriteLine("1. Ввести данные");
+                Console.WriteLine("2. Показать данные");
+                Console.WriteLine("3. Вычислить");
+                Console.WriteLine("4. Выход");
+                Console.Write("Выбор: ");
+                
+                string choice = Console.ReadLine();
+                
+                switch (choice)
                 {
-                    Console.Write($"Число {i + 1}: ");
-                    int n = Convert.ToInt32(Console.ReadLine());
-                    t[i] = n;
-
-                    if (Math.Abs(n) > 5)
-                    {
-                        count++;
-                    }
-                }
-                catch (FormatException fEx)
-                {
-                    Console.WriteLine($"Ошибка:{fEx.Message}");
-                    i--;
-                }
-                catch (OverflowException oEx)
-                {
-                    Console.WriteLine($"Ошибка: {oEx.Message}");
-                    i--;
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Произошла ошибка: {ex.Message}");
-                    i--;
+                    case "1":
+                        device.Input();
+                        break;
+                    case "2":
+                        device.Output();
+                        break;
+                    case "3":
+                        device.CalculateArea();
+                        break;
+                    case "4":
+                        return;
+                    default:
+                        Console.WriteLine("Нет такого варианта");
+                        break;
                 }
             }
-
-            Console.WriteLine($"Количество чисел, больших 5 по модулю: {count}"); //количество >5 по модулю
-
-            if (count > 0)
+            catch (Exception ex)
             {
-                Console.WriteLine("Найденные числа:");
-                for (int i = 0; i < 10; i++)
-                {
-                    if (Math.Abs(t[i]) > 5)
-                    {
-                        Console.WriteLine(t[i]);
-                    }
-                }
+                HandleError(ex);
             }
-            else
-            {
-                Console.WriteLine("Чисел, больших 5 по модулю, не найдено.");
-            }
-            Console.ReadKey();
         }
     }
-}﻿
+    
+    static void HandleError(Exception ex)
+    {
+        Console.WriteLine($"Ошибка: {ex.Message}");
+    }
+}
+
+class ComputingDevice
+{
+    private string name;
+    private double width;
+    private double height;
+    
+    public void Input()
+    {
+        Console.Write("Название: ");
+        name = Console.ReadLine();
+        
+        if (String.IsNullOrWhiteSpace(name))
+        {
+            throw new ArgumentException("Название не может быть пустым");
+        }
+        
+        Console.Write("Ширина: ");
+        if (!Double.TryParse(Console.ReadLine(), out width) || width <= 0)
+        {
+            throw new ArgumentException("Ширина должна быть положительным числом");
+        }
+        
+        Console.Write("Высота: ");
+        if (!Double.TryParse(Console.ReadLine(), out height) || height <= 0)
+        {
+            throw new ArgumentException("Высота должна быть положительным числом");
+        }
+    }
+    
+    public void Output()
+    {
+        if (String.IsNullOrWhiteSpace(name))
+        {
+            throw new InvalidOperationException("Сначала введите данные");
+        }
+        
+        Console.WriteLine($"\nУстройство: {name}");
+        Console.WriteLine($"Ширина: {width}");
+        Console.WriteLine($"Высота: {height}");
+        Console.WriteLine($"Площадь: {GetArea()}");
+    }
+    
+    public void CalculateArea()
+    {
+        if (String.IsNullOrWhiteSpace(name))
+        {
+            throw new InvalidOperationException("Сначала введите данные");
+        }
+        
+        Console.WriteLine($"\nРасчет площади для {name}");
+        Console.WriteLine($"Ширина: {width}, Высота: {height}");
+        Console.WriteLine($"Площадь = {GetArea()}");
+        
+        Console.Write("\nВведите множитель: ");
+        if (!Double.TryParse(Console.ReadLine(), out double multiplier) || multiplier <= 0)
+        {
+            throw new ArgumentException("Множитель должен быть положительным числом");
+        }
+        
+        double scaledArea = GetArea() * multiplier;
+        Console.WriteLine($"Масштабированная площадь: {scaledArea}");
+    }
+    
+    private double GetArea()
+    {
+        return width * height;
+    }
+}
